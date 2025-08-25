@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Illusion - Mesmerizing Visual Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        header {
+            padding: 15px 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .illusion-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            border: none;
+        }
+
+        .info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            max-width: 300px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .info-panel.hidden {
+            transform: translateY(calc(100% + 20px));
+        }
+
+        .info-panel h3 {
+            margin-bottom: 10px;
+            color: #ff8a00;
+        }
+
+        .illusion-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            width: 0%;
+            transition: width 0.5s ease;
+            z-index: 10;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #ff8a00;
+            text-align: center;
+        }
+
+        .illusion-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .illusion-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .illusion-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .illusion-item.active {
+            background: linear-gradient(135deg, #ff8a00, #e52e71);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .controls {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .info-panel {
+                max-width: calc(100% - 40px);
+            }
+            
+            .instruction {
+                bottom: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress-bar" id="progressBar"></div>
+        
+        <header>
+            <div class="logo">Ultimate Illusion</div>
+            <div class="controls">
+                <button class="btn" id="prevBtn"><i class="fas fa-arrow-left"></i> Previous</button>
+                <button class="btn" id="nextBtn">Next <i class="fas fa-arrow-right"></i></button>
+                <button class="btn" id="colorBtn"><i class="fas fa-palette"></i> Colors</button>
+                <button class="btn" id="speedBtn"><i class="fas fa-tachometer-alt"></i> Speed</button>
+                <button class="btn" id="illusionListBtn"><i class="fas fa-list"></i> Patterns</button>
+                <button class="btn" id="infoBtn"><i class="fas fa-info-circle"></i> Info</button>
+                <button class="btn" id="fullscreenBtn"><i class="fas fa-expand"></i></button>
+            </div>
+        </header>
+        
+        <div class="illusion-container" id="illusionContainer">
+            <canvas id="illusionCanvas"></canvas>
+            
+            <div class="illusion-name" id="illusionName">Hypnotic Spirals</div>
+            
+            <div class="info-panel" id="infoPanel">
+                <h3>About This Illusion</h3>
+                <p id="illusionDescription">Rotating spirals that create a mesmerizing effect, making it appear as if the pattern is moving inward or outward.</p>
+            </div>
+            
+            <div class="instruction">
+                <i class="fas fa-mouse-pointer"></i> Click anywhere to change pattern
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="illusionModal">
+        <div class="modal-content">
+            <h2>Select an Illusion Pattern</h2>
+            <div class="illusion-list" id="illusionList">
+                <!-- Illusion items will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas and context setup
+        const canvas = document.getElementById('illusionCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('illusionContainer');
+        const illusionNameElem = document.getElementById('illusionName');
+        const illusionDescriptionElem = document.getElementById('illusionDescription');
+        const progressBar = document.getElementById('progressBar');
+        const infoPanel = document.getElementById('infoPanel');
+
+        // DOM elements for controls
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const colorBtn = document.getElementById('colorBtn');
+        const speedBtn = document.getElementById('speedBtn');
+        const illusionListBtn = document.getElementById('illusionListBtn');
+        const infoBtn = document.getElementById('infoBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const illusionModal = document.getElementById('illusionModal');
+        const illusionList = document.getElementById('illusionList');
+
+        // Illusion variables
+        let width, height;
+        let illusionType = 0;
+        let angle = 0;
+        let rotationSpeed = 0.15;
+        let colorIndex = 0;
+        let lastTime = 0;
+        let isAnimating = true;
+
+        // Color schemes with more variety
+        const colorSchemes = [
+            ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#0000FF', '#4B0082', '#8B00FF'], // Rainbow
+            ['#00FFFF', '#00BFFF', '#1E90FF', '#4169E1', '#0000CD'], // Blues
+            ['#FF1493', '#FF69B4', '#FFB6C1', '#DB7093', '#C71585'], // Pinks
+            ['#ADFF2F', '#7FFF00', '#32CD32', '#008000'], // Greens
+            ['#FFD700', '#FFC125', '#FFB90F', '#FFA500'], // Yellows/Oranges
+            ['#9400D3', '#9932CC', '#BA55D3', '#DA70D6'], // Purples
+            ['#FF4500', '#FF6347', '#FF7F50', '#FFA07A'], // Oranges/Corals
+            ['#40E0D0', '#48D1CC', '#20B2AA', '#008080'], // Turquoises
+            ['#FF00FF', '#EE82EE', '#DDA0DD', '#DA70D6'], // Magentas
+            ['#FF6B6B', '#FF8E8E', '#FFAAAA', '#FFC6C6']  // Light Reds
+        ];
+
+        // Illusion names and descriptions
+        const illusionNames = [
+            "Hypnotic Spirals",
+            "Concentric Rings",
+            "Swirling Circles",
+            "Pulsing Rings",
+            "Vortex",
+            "Rays of Light",
+            "Expanding Squares",
+            "Hypnotic Ribbons",
+            "Infinite Tunnel",
+            "Rotating Hexagons"
+        ];
+
+        const illusionDescriptions = [
+            "Rotating spirals that create a mesmerizing effect, making it appear as if the pattern is moving inward or outward.",
+            "Concentric circles that seem to vibrate and create a moiré pattern effect as they overlap.",
+            "Small circles moving in swirling patterns, creating a sense of fluid motion and depth.",
+            "Rings that pulse rhythmically, appearing to breathe with a life of their own.",
+            "A vortex that seems to pull you into the center, creating a strong depth illusion.",
+            "Rays emanating from the center that appear to shift and change color as they rotate.",
+            "Squares that expand and rotate, creating a captivating 3D-like effect.",
+            "Wavy ribbons that flow across the screen, creating a hypnotic wave pattern.",
+            "A tunnel that seems to extend infinitely into the distance, pulling the viewer in.",
+            "Hexagons that rotate and create intricate patterns through their overlapping edges."
+        ];
+
+        // Initialize illusion list in modal
+        illusionNames.forEach((name, index) => {
+            const item = document.createElement('div');
+            item.className = 'illusion-item';
+            item.textContent = name;
+            if (index === illusionType) item.classList.add('active');
+            item.addEventListener('click', () => {
+                changeIllusion(index);
+                illusionModal.classList.remove('active');
+            });
+            illusionList.appendChild(item);
+        });
+
+        // Resize canvas to fit window
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        // Draw different illusion patterns
+        function drawSpirals() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const maxRadius = Math.min(width, height) / 2 - 20;
+            const spirals = 10;
+            const colors = colorSchemes[colorIndex];
+
+            for (let i = 0; i < spirals; i++) {
+                const spiralColor = colors[i % colors.length];
+                ctx.beginPath();
+                ctx.strokeStyle = spiralColor;
+                ctx.lineWidth = 4;
+
+                for (let j = 0; j < 360 * 5; j++) {
+                    const currentAngle = (j * Math.PI / 180) + angle + (i * 2 * Math.PI / spirals);
+                    const radius = (j / (360 * 5)) * maxRadius;
+                    const x = centerX + radius * Math.cos(currentAngle);
+                    const y = centerY + radius * Math.sin(currentAngle);
+
+                    if (j === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+        }
+
+        function drawConcentricRings() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const maxRadius = Math.min(width, height) / 2;
+            const numRings = 80;
+            const colors = colorSchemes[colorIndex];
+
+            for (let i = 0; i < numRings; i++) {
+                const radius = (i / numRings) * maxRadius;
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 2;
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawSwirlingCircles() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const maxRadius = Math.min(width, height) / 2;
+            const numCircles = 100;
+            const colors = colorSchemes[colorIndex];
+
+            for (let i = 0; i < numCircles; i++) {
+                const radius = Math.sin(i * 0.1 + angle) * maxRadius / 2 + maxRadius / 2;
+                const x = centerX + Math.cos(i * 0.2 + angle) * radius;
+                const y = centerY + Math.sin(i * 0.2 + angle) * radius;
+                const circleSize = 8 + Math.sin(angle * 2 + i) * 4;
+
+                ctx.beginPath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.arc(x, y, circleSize, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawPulsingRings() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const maxRadius = Math.min(width, height) / 2;
+            const numRings = 100;
+            const colors = colorSchemes[colorIndex];
+            const pulse = Math.sin(angle * 2) * 20;
+
+            for (let i = 0; i < numRings; i++) {
+                const radius = (i / numRings) * maxRadius + pulse;
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 2;
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawVortex() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const maxRadius = Math.min(width, height) / 2;
+            const numLines = 200;
+            const colors = colorSchemes[colorIndex];
+
+            for(let i = 0; i < numLines; i++) {
+                const lineAngle = (i / numLines) * Math.PI * 2 + angle;
+                const radius = (i / numLines) * maxRadius;
+                
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 1;
+                
+                const x1 = centerX + Math.cos(lineAngle) * radius;
+                const y1 = centerY + Math.sin(lineAngle) * radius;
+                const x2 = centerX + Math.cos(lineAngle + Math.PI/2) * (maxRadius - radius);
+                const y2 = centerY + Math.sin(lineAngle + Math.PI/2) * (maxRadius - radius);
+
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+        }
+
+        function drawRays() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const colors = colorSchemes[colorIndex];
+            const numRays = 120;
+
+            for (let i = 0; i < numRays; i++) {
+                const rayAngle = (i / numRays) * Math.PI * 2 + angle;
+                const rayLength = Math.min(width, height) * 0.9;
+                const endX = centerX + Math.cos(rayAngle) * rayLength;
+                const endY = centerY + Math.sin(rayAngle) * rayLength;
+
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 2;
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+            }
+        }
+
+        function drawExpandingSquares() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const colors = colorSchemes[colorIndex];
+            const numSquares = 40;
+            const rotation = angle * 2;
+            const maxSize = Math.min(width, height) * 0.9;
+
+            for (let i = 0; i < numSquares; i++) {
+                const size = (i / numSquares) * maxSize;
+                const halfSize = size / 2;
+                const x = centerX - halfSize;
+                const y = centerY - halfSize;
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(rotation + i * 0.1);
+                ctx.translate(-centerX, -centerY);
+
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 3;
+                ctx.rect(x, y, size, size);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function drawHypnoticRibbons() {
+            ctx.clearRect(0, 0, width, height);
+            const centerY = height / 2;
+            const colors = colorSchemes[colorIndex];
+            const numRibbons = 20;
+            const amplitude = 50;
+
+            for (let i = 0; i < numRibbons; i++) {
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 2;
+                
+                for (let j = 0; j < width; j += 2) {
+                    const y = centerY + Math.sin((j / 50) + angle + (i * 0.5)) * amplitude;
+                    if (j === 0) {
+                        ctx.moveTo(j, y);
+                    } else {
+                        ctx.lineTo(j, y);
+                    }
+                }
+                ctx.stroke();
+            }
+        }
+
+        function drawTunnel() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const colors = colorSchemes[colorIndex];
+            const numCircles = 100;
+            const maxRadius = Math.min(width, height) / 2;
+
+            for(let i = 0; i < numCircles; i++) {
+                const radius = (i / numCircles) * maxRadius;
+                const waveOffset = Math.sin(angle + i * 0.1) * 10;
+                
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 2;
+                ctx.arc(centerX, centerY, radius + waveOffset, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawHexagons() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const colors = colorSchemes[colorIndex];
+            const numHexagons = 30;
+            const maxSize = Math.min(width, height) / 2;
+            
+            for(let i = 0; i < numHexagons; i++) {
+                const size = (i / numHexagons) * maxSize;
+                const rotation = angle + i * 0.2;
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(rotation);
+                
+                ctx.beginPath();
+                ctx.strokeStyle = colors[i % colors.length];
+                ctx.lineWidth = 2;
+
+                for (let j = 0; j < 6; j++) {
+                    const x = size * Math.cos(j * Math.PI / 3);
+                    const y = size * Math.sin(j * Math.PI / 3);
+                    if (j === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // Array of all illusion drawing functions
+        const illusions = [
+            drawSpirals, 
+            drawConcentricRings, 
+            drawSwirlingCircles, 
+            drawPulsingRings, 
+            drawVortex, 
+            drawRays, 
+            drawExpandingSquares, 
+            drawHypnoticRibbons, 
+            drawTunnel, 
+            drawHexagons
+        ];
+
+        // Animation function
+        function animate(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+            
+            if (isAnimating) {
+                angle += rotationSpeed * (deltaTime / 16.67); // Normalize speed
+                illusions[illusionType]();
+                
+                // Update progress bar
+                progressBar.style.width = `${(angle % (Math.PI * 2)) / (Math.PI * 2) * 100}%`;
+            }
+            
+            requestAnimationFrame(animate);
+        }
+
+        // Change illusion pattern
+        function changeIllusion(index) {
+            illusionType = index;
+            illusionNameElem.textContent = illusionNames[illusionType];
+            illusionDescriptionElem.textContent = illusionDescriptions[illusionType];
+            
+            // Update active class in modal
+            document.querySelectorAll('.illusion-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Change color scheme
+        function changeColorScheme() {
+            colorIndex = (colorIndex + 1) % colorSchemes.length;
+        }
+
+        // Change animation speed
+        function changeSpeed() {
+            const speeds = [0.05, 0.1, 0.15, 0.2, 0.3, 0.5];
+            const currentIndex = speeds.findIndex(s => s === rotationSpeed);
+            rotationSpeed = speeds[(currentIndex + 1) % speeds.length];
+        }
+
+        // Toggle fullscreen
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+                }
+            }
+        }
+
+        // Event listeners
+        canvas.addEventListener('click', () => {
+            changeIllusion((illusionType + 1) % illusions.length);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            changeIllusion((illusionType - 1 + illusions.length) % illusions.length);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            changeIllusion((illusionType + 1) % illusions.length);
+        });
+
+        colorBtn.addEventListener('click', changeColorScheme);
+        
+        speedBtn.addEventListener('click', changeSpeed);
+        
+        illusionListBtn.addEventListener('click', () => {
+            illusionModal.classList.toggle('active');
+        });
+        
+        infoBtn.addEventListener('click', () => {
+            infoPanel.classList.toggle('hidden');
+        });
+        
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                changeIllusion((illusionType + 1) % illusions.length);
+            } else if (e.key === 'ArrowLeft') {
+                changeIllusion((illusionType - 1 + illusions.length) % illusions.length);
+            } else if (e.key === ' ') {
+                isAnimating = !isAnimating;
+            } else if (e.key === 'c') {
+                changeColorScheme();
+            } else if (e.key === 'Escape' && illusionModal.classList.contains('active')) {
+                illusionModal.classList.remove('active');
+            }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Initialize
+        resizeCanvas();
+        changeIllusion(0);
+        
+        // Start animation
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
